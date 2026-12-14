@@ -1,4 +1,11 @@
 {
   "@context": "../schema/context.jsonld",
-  "entries": []
+  "entries": [
+    {
+      "@id": "persons:le-beau",
+      "@type": "Person",
+      "familyName": "Le Beau",
+      "givenName": "Luise Adolpha"
+    }
+  ]
 }
