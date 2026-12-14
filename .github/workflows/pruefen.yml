@@ -1,0 +1,96 @@
+name: Daten prüfen und veröffentlichen
+
+# Prueft jeden Pull Request, bevor er nach main kommt: Schema, IDs, Verweise und
+# RDF mit validate.py, dazu den MeLODy-Export. Schema und Skripte
+# kommen immer aktuell aus der Vorlage (pruefung.yml dort), die Kopien in diesem Repo
+# spielen fuer die Pruefung keine Rolle. Die Vorlage prueft sich selbst samt Beispielen.
+#
+# Ist die Pruefung eines Pull Requests aus der Verwaltung (Zweig redaktion/<login>) gruen,
+# fuehrt der Job "veroeffentlichen" ihn selbst zusammen, loescht den Zweig und startet
+# diesen Workflow auf main neu. Das ist noetig, weil ein Push mit dem Actions-Token keine
+# weiteren Workflows ausloest, ein workflow_dispatch aber schon. Keine Einstellung im Repo
+# noetig. Schlaegt die Pruefung fehl, bleibt der Pull Request offen.
+#
+# Nach jedem Push auf main wird danach die Website gebaut:
+# - In einem Projekt-Repo, das aus dieser Vorlage entstanden ist, baut der gemeinsame
+#   Workflow aus gfbm-werkverzeichnisse/gfbm-werkverzeichnisse-frontend die Seite mit den Daten
+#   aus data/ und veroeffentlicht sie auf den Pages dieses Repos. Einmalig: Settings >
+#   Pages > Source auf "GitHub Actions".
+# - In der Vorlage selbst (Haken "Template repository", derzeit
+#   gfbm-werkverzeichnisse/gfbm-werkverzeichnisse) wird stattdessen die Seite des Frontend-Repos neu
+#   gebaut, die den Lasso-Auszug zeigt. Dafuer braucht es das Secret FRONTEND_DEPLOY_TOKEN
+#   (frueher LASSODB_DEPLOY_TOKEN), einen fein granularen Token fuer
+#   gfbm-werkverzeichnisse/gfbm-werkverzeichnisse-frontend mit Actions (lesen und schreiben). Fehlt
+#   es, wird der Schritt uebersprungen.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pruefen:
+    uses: gfbm-werkverzeichnisse/gfbm-werkverzeichnisse/.github/workflows/pruefung.yml@main
+    with:
+      folders: ${{ github.event.repository.is_template && 'data examples' || 'data' }}
+      vorlage-ref: ${{ github.event.repository.is_template && github.sha || 'main' }}
+
+  veroeffentlichen:
+    needs: pruefen
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.event.pull_request.head.ref, 'redaktion/') &&
+      github.event.pull_request.base.ref == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - name: Zusammenführen und Website neu bauen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMMER: ${{ github.event.pull_request.number }}
+          STAND: ${{ github.event.pull_request.head.sha }}
+          ZWEIG: ${{ github.event.pull_request.head.ref }}
+          ZIEL: ${{ github.event.pull_request.base.ref }}
+        run: |
+          # Nur der geprüfte Stand: Wurde inzwischen weiter gespeichert, prüft der nächste Lauf.
+          gh pr merge "$NUMMER" --squash --match-head-commit "$STAND"
+          gh api -X DELETE "repos/$GH_REPO/git/refs/heads/$ZWEIG" || echo "Zweig $ZWEIG war schon gelöscht."
+          gh workflow run pruefen.yml --ref "$ZIEL"
+
+  website:
+    needs: pruefen
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !github.event.repository.is_template
+    uses: gfbm-werkverzeichnisse/gfbm-werkverzeichnisse-frontend/.github/workflows/website.yml@main
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    with:
+      data-path: data
+
+  frontend-neu-bauen:
+    needs: pruefen
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.event.repository.is_template
+    runs-on: ubuntu-latest
+    steps:
+      - name: Neubau der Frontend-Seite anstossen
+        env:
+          TOKEN: ${{ secrets.FRONTEND_DEPLOY_TOKEN || secrets.LASSODB_DEPLOY_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "Kein FRONTEND_DEPLOY_TOKEN eingerichtet, die Website wird nicht neu gebaut."
+            exit 0
+          fi
+          curl --fail-with-body -X POST \
+            -H "Authorization: Bearer $TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/gfbm-werkverzeichnisse/gfbm-werkverzeichnisse-frontend/actions/workflows/deploy.yml/dispatches \
+            -d '{"ref":"main"}'
