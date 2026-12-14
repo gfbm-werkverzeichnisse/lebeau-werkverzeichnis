@@ -1,4 +1,25 @@
 {
   "@context": "../schema/context.jsonld",
-  "entries": []
+  "entries": [
+    {
+      "@id": "expressions:1-1",
+      "@type": "Expression",
+      "label": "Fantasiestück (Nr. 1 aus: Drei Klavierstücke Opus 1)",
+      "dateCreated": {
+        "description": "1. Juli 1874 – 31. Juli 1874",
+        "startDate": "1874-07-01",
+        "endDate": "1874-07-31",
+        "certainty": "terms:MediumCertainty"
+      },
+      "placeCreated": "places:Muenchen",
+      "notes": [
+        {
+          "html": "im Autograph: Ende Juli 1874"
+        }
+      ],
+      "languages": [
+        "terms:German"
+      ]
+    }
+  ]
 }

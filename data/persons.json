@@ -6,6 +6,15 @@
       "@type": "Person",
       "familyName": "Le Beau",
       "givenName": "Luise Adolpha"
+    },
+    {
+      "@id": "persons:Kalliwoda",
+      "@type": "Person",
+      "familyName": "Kalliwoda",
+      "givenName": "Wilhelm",
+      "sameAs": [
+        "https://explore.gnd.network/gnd/116032553"
+      ]
     }
   ]
 }
