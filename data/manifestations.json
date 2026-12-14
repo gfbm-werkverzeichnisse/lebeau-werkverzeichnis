@@ -43,6 +43,11 @@
       ],
       "classifications": [
         "terms:Manuscript"
+      ],
+      "contents": [
+        {
+          "embodies": "expressions:1-1"
+        }
       ]
     }
   ]
