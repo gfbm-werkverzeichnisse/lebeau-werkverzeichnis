@@ -1,4 +1,49 @@
 {
   "@context": "../schema/context.jsonld",
-  "entries": []
+  "entries": [
+    {
+      "@id": "manifestations:Drei-Clavierstuecke",
+      "@type": "Manifestation",
+      "titles": [
+        {
+          "text": {
+            "@none": "Drei Clavierstücke"
+          }
+        }
+      ],
+      "classifications": [
+        "terms:Print"
+      ],
+      "contents": [
+        {
+          "embodies": "expressions:1-1",
+          "position": "1"
+        }
+      ],
+      "publication": {
+        "label": "1876",
+        "startDate": "1876-01-01",
+        "endDate": "1876-12-31",
+        "place": "places:Bremen",
+        "publisherName": "Präger & Meier"
+      },
+      "sameAs": [
+        "https://mdz-nbn-resolving.de/details:bsb11326157"
+      ]
+    },
+    {
+      "@id": "manifestations:Drei-Clavierstuecke-2",
+      "@type": "Manifestation",
+      "titles": [
+        {
+          "text": {
+            "@none": "Drei Clavierstücke"
+          }
+        }
+      ],
+      "classifications": [
+        "terms:Manuscript"
+      ]
+    }
+  ]
 }

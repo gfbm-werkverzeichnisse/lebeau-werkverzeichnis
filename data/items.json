@@ -1,4 +1,12 @@
 {
   "@context": "../schema/context.jsonld",
-  "entries": []
+  "entries": [
+    {
+      "@id": "items:Drei-Clavierstuecke-2",
+      "@type": "Item",
+      "label": "DB, Mus.ms.autogr. L. A. Le Beau 36 M",
+      "exemplifies": "manifestations:Drei-Clavierstuecke-2",
+      "shelfmark": "DB, Mus.ms.autogr. L. A. Le Beau 36 M"
+    }
+  ]
 }

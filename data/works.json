@@ -1,4 +1,48 @@
 {
   "@context": "../schema/context.jsonld",
-  "entries": []
+  "entries": [
+    {
+      "@id": "works:1-1",
+      "@type": "Work",
+      "titles": [
+        {
+          "text": {
+            "de": "Fantasiestück (Nr. 1 aus: Drei Klavierstücke Opus 1)"
+          },
+          "type": "terms:MainTitle"
+        }
+      ],
+      "identifiers": [
+        {
+          "list": "LB",
+          "value": "1.1"
+        },
+        {
+          "list": "op.",
+          "value": "1 Nr. 1"
+        },
+        {
+          "list": "Le Beau Lebenserinnerungen",
+          "value": "S. 280"
+        }
+      ],
+      "contributors": [
+        {
+          "agent": "persons:le-beau",
+          "role": "terms:Composer"
+        },
+        {
+          "agent": "persons:Kalliwoda",
+          "role": "terms:Lyricist",
+          "certainty": "terms:HighCertainty"
+        }
+      ],
+      "genres": [
+        "Charakterstücke"
+      ],
+      "realisedIn": [
+        "expressions:1-1"
+      ]
+    }
+  ]
 }

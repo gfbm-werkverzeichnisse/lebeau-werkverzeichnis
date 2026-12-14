@@ -1,4 +1,15 @@
 {
   "@context": "../schema/context.jsonld",
-  "entries": []
+  "entries": [
+    {
+      "@id": "places:Muenchen",
+      "@type": "Place",
+      "name": "München"
+    },
+    {
+      "@id": "places:Bremen",
+      "@type": "Place",
+      "name": "Bremen"
+    }
+  ]
 }
